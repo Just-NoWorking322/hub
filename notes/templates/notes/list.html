@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Заметки — проверка PostgreSQL</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        h1 { font-size: 1.4rem; }
+        .info { background: #f0f4ff; padding: 12px; border-radius: 6px; margin-bottom: 24px; }
+        form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px; }
+        input, textarea { padding: 8px; font-size: 1rem; }
+        button { padding: 8px 16px; cursor: pointer; }
+        .note { border-bottom: 1px solid #ddd; padding: 12px 0; }
+        .note time { color: #888; font-size: 0.85rem; }
+        .empty { color: #888; }
+    </style>
+</head>
+<body>
+    <h1>Заметки — проверка БД</h1>
+
+    <div class="info">
+        База: <strong>{{ db_engine }}</strong> → <strong>{{ db_name }}</strong>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="text" name="title" placeholder="Заголовок" required>
+        <textarea name="text" placeholder="Текст (необязательно)" rows="2"></textarea>
+        <button type="submit">Добавить заметку</button>
+    </form>
+
+    <h2>Список ({{ notes|length }})</h2>
+    {% if notes %}
+        {% for note in notes %}
+            <div class="note">
+                <strong>{{ note.title }}</strong><br>
+                {% if note.text %}{{ note.text }}<br>{% endif %}
+                <time>{{ note.created_at|date:"d.m.Y H:i" }}</time>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty">Заметок пока нет — добавьте первую.</p>
+    {% endif %}
+</body>
+</html>
